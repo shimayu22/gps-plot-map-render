@@ -2,12 +2,13 @@ import { jsonResponse } from "../../lib/http";
 import type { Env } from "../../env";
 
 export const onRequestGet: PagesFunction<Env> = async (context) => {
-  const keys = await context.env.ROUTES_BUCKET.list();
+  const { results } = await context.env.DB.prepare(
+    "SELECT geojson_storage_key FROM routes ORDER BY date DESC, created_at DESC",
+  ).all<{ geojson_storage_key: string }>();
 
   const features = await Promise.all(
-    keys.objects.map(async (object) => {
-      const objectKey = object.key;
-      const stored = await context.env.ROUTES_BUCKET.get(objectKey);
+    results.map(async (row) => {
+      const stored = await context.env.ROUTES_BUCKET.get(row.geojson_storage_key);
       if (!stored) {
         return null;
       }

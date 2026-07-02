@@ -1,4 +1,4 @@
-import type { RouteSummary, RoutesGeoJsonCollection } from "@shared/types";
+import type { CreateRouteResponse, RouteSummary, RoutesGeoJsonCollection } from "@shared/types";
 
 const ADMIN_TOKEN_KEY = "gps-plot-map-render.admin-token";
 
@@ -27,7 +27,7 @@ export async function fetchRoutesGeoJson(): Promise<RoutesGeoJsonCollection> {
   return (await response.json()) as RoutesGeoJsonCollection;
 }
 
-export async function uploadRoute(_formData: FormData): Promise<void> {
+export async function uploadRoute(formData: FormData): Promise<RouteSummary> {
   const token = getAdminToken();
   if (!token) {
     throw new Error("管理トークンが未設定です");
@@ -38,11 +38,14 @@ export async function uploadRoute(_formData: FormData): Promise<void> {
     headers: {
       Authorization: `Bearer ${token}`,
     },
-    body: _formData,
+    body: formData,
   });
 
   if (!response.ok) {
     const data = (await response.json().catch(() => null)) as { error?: string } | null;
     throw new Error(data?.error ?? "アップロードに失敗しました");
   }
+
+  const data = (await response.json()) as CreateRouteResponse;
+  return data.route;
 }

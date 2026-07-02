@@ -30,8 +30,8 @@ export default function AdminPage() {
 
     setSubmitting(true);
     try {
-      await uploadRoute(formData);
-      setMessage("アップロードに成功しました（API 実装後に有効化）");
+      const route = await uploadRoute(formData);
+      setMessage(`「${route.title}」を登録しました`);
       setTitle("");
       setDate("");
       setUrl("");
