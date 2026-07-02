@@ -1,0 +1,78 @@
+import { useEffect } from "react";
+import { MapContainer, Polyline, TileLayer, useMap } from "react-leaflet";
+import type { RouteSummary, RoutesGeoJsonCollection } from "@shared/types";
+import { colorForRoute, lineBounds, mergeBounds } from "../lib/map";
+import "leaflet/dist/leaflet.css";
+
+type RouteMapProps = {
+  routes: RouteSummary[];
+  geojson: RoutesGeoJsonCollection;
+  selectedRouteId: string | null;
+};
+
+function FitBounds({
+  bounds,
+}: {
+  bounds: [[number, number], [number, number]] | null;
+}) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (!bounds) {
+      return;
+    }
+    map.fitBounds(bounds, { padding: [24, 24] });
+  }, [bounds, map]);
+
+  return null;
+}
+
+export default function RouteMap({ routes, geojson, selectedRouteId }: RouteMapProps) {
+  const routeIndexById = new Map(routes.map((route, index) => [route.id, index]));
+  const visibleFeatures = geojson.features.filter((feature) => {
+    const id = feature.properties?.id;
+    if (!id) {
+      return false;
+    }
+    if (!selectedRouteId) {
+      return true;
+    }
+    return id === selectedRouteId;
+  });
+
+  const bounds = mergeBounds(
+    visibleFeatures
+      .map((feature) => {
+        if (feature.geometry.type !== "LineString") {
+          return null;
+        }
+        return lineBounds(feature.geometry.coordinates);
+      })
+      .filter((value): value is [[number, number], [number, number]] => value !== null),
+  );
+
+  return (
+    <MapContainer center={[35.681, 139.767]} zoom={10} className="route-map">
+      <TileLayer
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+      />
+      <FitBounds bounds={bounds} />
+      {visibleFeatures.map((feature) => {
+        if (feature.geometry.type !== "LineString") {
+          return null;
+        }
+        const id = feature.properties?.id ?? "";
+        const index = routeIndexById.get(id) ?? 0;
+        const positions = feature.geometry.coordinates.map(([lng, lat]) => [lat, lng] as [number, number]);
+        return (
+          <Polyline
+            key={id}
+            positions={positions}
+            pathOptions={{ color: colorForRoute(index), weight: 4, opacity: 0.9 }}
+          />
+        );
+      })}
+    </MapContainer>
+  );
+}

@@ -3,3 +3,32 @@ doc/daily/
 
 # 公開しないドキュメント群
 doc/private/
+
+# dependencies
+node_modules
+
+# build
+dist
+
+# Cloudflare local
+.wrangler
+.dev.vars
+
+# env
+.env
+.env.local
+.env.*.local
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# IDE / OS
+.DS_Store
+.idea
+*.tsbuildinfo
+
+# Vite
+.vite

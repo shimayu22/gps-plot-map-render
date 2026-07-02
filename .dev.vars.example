@@ -1,0 +1,2 @@
+# ローカル開発用。`.dev.vars` にコピーして値を設定する。
+ADMIN_TOKEN=dev-admin-token-change-me

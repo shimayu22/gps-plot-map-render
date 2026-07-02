@@ -1,0 +1,91 @@
+import { useState, type FormEvent } from "react";
+import { getAdminToken, setAdminToken, uploadRoute } from "../lib/api";
+
+export default function AdminPage() {
+  const [token, setToken] = useState(getAdminToken() ?? "");
+  const [title, setTitle] = useState("");
+  const [date, setDate] = useState("");
+  const [url, setUrl] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage(null);
+
+    if (!file) {
+      setMessage("GPX ファイルを選択してください");
+      return;
+    }
+
+    setAdminToken(token.trim());
+    const formData = new FormData();
+    formData.append("gpx", file);
+    formData.append("title", title);
+    formData.append("date", date);
+    if (url.trim()) {
+      formData.append("url", url.trim());
+    }
+
+    setSubmitting(true);
+    try {
+      await uploadRoute(formData);
+      setMessage("アップロードに成功しました（API 実装後に有効化）");
+      setTitle("");
+      setDate("");
+      setUrl("");
+      setFile(null);
+    } catch (submitError) {
+      setMessage(submitError instanceof Error ? submitError.message : "アップロードに失敗しました");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <section className="admin-page">
+      <h2>GPX 登録</h2>
+      <p className="muted-text">
+        管理トークンは Cloudflare の環境変数 <code>ADMIN_TOKEN</code> と同じ値を入力してください。
+      </p>
+      <form className="admin-form" onSubmit={handleSubmit}>
+        <label>
+          管理トークン
+          <input
+            type="password"
+            value={token}
+            onChange={(event) => setToken(event.target.value)}
+            autoComplete="off"
+            required
+          />
+        </label>
+        <label>
+          GPX ファイル
+          <input
+            type="file"
+            accept=".gpx,application/gpx+xml"
+            onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+            required
+          />
+        </label>
+        <label>
+          タイトル
+          <input value={title} onChange={(event) => setTitle(event.target.value)} required />
+        </label>
+        <label>
+          日付
+          <input type="date" value={date} onChange={(event) => setDate(event.target.value)} required />
+        </label>
+        <label>
+          URL（任意）
+          <input type="url" value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://" />
+        </label>
+        <button type="submit" disabled={submitting}>
+          {submitting ? "アップロード中…" : "アップロード"}
+        </button>
+      </form>
+      {message && <p className="status-text">{message}</p>}
+    </section>
+  );
+}

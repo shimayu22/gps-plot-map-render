@@ -1,0 +1,212 @@
+:root {
+  color: #0f172a;
+  background: #f8fafc;
+  font-family:
+    "Hiragino Sans",
+    "Hiragino Kaku Gothic ProN",
+    "Yu Gothic UI",
+    "Meiryo",
+    sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+a {
+  color: #2563eb;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+
+.app-header h1 {
+  margin: 0.25rem 0 0;
+  font-size: 1.25rem;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.app-nav {
+  display: flex;
+  gap: 1rem;
+}
+
+.app-main {
+  flex: 1;
+  padding: 1rem 1.5rem 1.5rem;
+}
+
+.map-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) 1fr;
+  gap: 1rem;
+  min-height: calc(100vh - 120px);
+}
+
+.route-panel,
+.map-panel,
+.admin-page {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.route-panel {
+  padding: 1rem;
+  overflow: auto;
+}
+
+.route-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.route-panel-header h2,
+.admin-page h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.route-panel-header button,
+.admin-form button {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 0.4rem 0.75rem;
+  cursor: pointer;
+}
+
+.route-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.route-item {
+  width: 100%;
+  text-align: left;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 0.75rem;
+  cursor: pointer;
+}
+
+.route-item.active {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.route-date {
+  display: block;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.route-title {
+  display: block;
+  font-weight: 600;
+}
+
+.map-panel {
+  min-height: 520px;
+  overflow: hidden;
+}
+
+.route-map {
+  width: 100%;
+  height: 100%;
+  min-height: 520px;
+}
+
+.admin-page {
+  max-width: 640px;
+  padding: 1.5rem;
+}
+
+.admin-form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.admin-form label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+}
+
+.admin-form input {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.admin-form button[type="submit"] {
+  justify-self: start;
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+.muted-text {
+  color: #64748b;
+}
+
+.error-text {
+  color: #dc2626;
+}
+
+.status-text {
+  margin-top: 1rem;
+}
+
+@media (max-width: 900px) {
+  .map-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .route-map,
+  .map-panel {
+    min-height: 420px;
+  }
+}

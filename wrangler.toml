@@ -1,0 +1,16 @@
+name = "gps-plot-map-render"
+compatibility_date = "2025-07-01"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gps-routes"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "ROUTES_BUCKET"
+bucket_name = "gps-routes-geojson"
+
+[vars]
+# 本番・プレビューでは Cloudflare ダッシュボードまたは wrangler secret で上書きする
+ADMIN_TOKEN = "dev-admin-token-change-me"
