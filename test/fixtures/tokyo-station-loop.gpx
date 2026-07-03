@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="gps-plot-map-render-test"
+     xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>東京駅〜皇居外周（テスト用・短距離）</name>
+    <time>2026-07-03T01:00:00Z</time>
+  </metadata>
+  <trk>
+    <name>東京駅〜皇居外周</name>
+    <trkseg>
+      <!-- 東京駅付近 → 丸の内 → 皇居外苑南側 → 東京駅方面（約 2km 弱） -->
+      <trkpt lat="35.681236" lon="139.767125"><time>2026-07-03T01:00:00Z</time><ele>5</ele></trkpt>
+      <trkpt lat="35.682100" lon="139.765800"><time>2026-07-03T01:02:00Z</time><ele>6</ele></trkpt>
+      <trkpt lat="35.683500" lon="139.763200"><time>2026-07-03T01:04:00Z</time><ele>8</ele></trkpt>
+      <trkpt lat="35.685200" lon="139.760500"><time>2026-07-03T01:06:00Z</time><ele>10</ele></trkpt>
+      <trkpt lat="35.687800" lon="139.758900"><time>2026-07-03T01:08:00Z</time><ele>12</ele></trkpt>
+      <trkpt lat="35.690100" lon="139.757200"><time>2026-07-03T01:10:00Z</time><ele>14</ele></trkpt>
+      <trkpt lat="35.691500" lon="139.755800"><time>2026-07-03T01:12:00Z</time><ele>15</ele></trkpt>
+      <trkpt lat="35.690800" lon="139.758500"><time>2026-07-03T01:14:00Z</time><ele>14</ele></trkpt>
+      <trkpt lat="35.688900" lon="139.761800"><time>2026-07-03T01:16:00Z</time><ele>12</ele></trkpt>
+      <trkpt lat="35.686500" lon="139.764500"><time>2026-07-03T01:18:00Z</time><ele>10</ele></trkpt>
+      <trkpt lat="35.683800" lon="139.766800"><time>2026-07-03T01:20:00Z</time><ele>8</ele></trkpt>
+      <trkpt lat="35.681800" lon="139.768200"><time>2026-07-03T01:22:00Z</time><ele>6</ele></trkpt>
+      <trkpt lat="35.681236" lon="139.767125"><time>2026-07-03T01:24:00Z</time><ele>5</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

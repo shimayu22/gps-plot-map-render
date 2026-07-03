@@ -1,47 +1,47 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import type { RouteSummary, RoutesGeoJsonCollection } from "@shared/types";
 import RouteMap from "../components/RouteMap";
 import { fetchRouteSummaries, fetchRoutesGeoJson } from "../lib/api";
 
+const emptyCollection: RoutesGeoJsonCollection = {
+  type: "FeatureCollection",
+  features: [],
+};
+
 export default function MapPage() {
+  const location = useLocation();
   const [routes, setRoutes] = useState<RouteSummary[]>([]);
-  const [geojson, setGeojson] = useState<RoutesGeoJsonCollection>({
-    type: "FeatureCollection",
-    features: [],
-  });
+  const [geojson, setGeojson] = useState<RoutesGeoJsonCollection>(emptyCollection);
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
+  const loadRoutes = useCallback(async () => {
+    setLoading(true);
+    setError(null);
 
-    async function load() {
-      try {
-        const [routeSummaries, collection] = await Promise.all([
-          fetchRouteSummaries(),
-          fetchRoutesGeoJson(),
-        ]);
-        if (!cancelled) {
-          setRoutes(routeSummaries);
-          setGeojson(collection);
-        }
-      } catch (loadError) {
-        if (!cancelled) {
-          setError(loadError instanceof Error ? loadError.message : "読み込みに失敗しました");
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
+    try {
+      const [routeSummaries, collection] = await Promise.all([
+        fetchRouteSummaries(),
+        fetchRoutesGeoJson(),
+      ]);
+      setRoutes(routeSummaries);
+      setGeojson(collection);
+      setSelectedRouteId(null);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : "読み込みに失敗しました");
+    } finally {
+      setLoading(false);
     }
-
-    void load();
-    return () => {
-      cancelled = true;
-    };
   }, []);
+
+  useEffect(() => {
+    if (location.pathname !== "/") {
+      return;
+    }
+    void loadRoutes();
+  }, [location.pathname, loadRoutes]);
 
   return (
     <section className="map-layout">
@@ -78,7 +78,13 @@ export default function MapPage() {
         </ul>
       </aside>
       <div className="map-panel">
-        <RouteMap routes={routes} geojson={geojson} selectedRouteId={selectedRouteId} />
+        {loading ? (
+          <p className="map-placeholder">地図を読み込み中…</p>
+        ) : error ? (
+          <p className="map-placeholder error-text">{error}</p>
+        ) : (
+          <RouteMap routes={routes} geojson={geojson} selectedRouteId={selectedRouteId} />
+        )}
       </div>
     </section>
   );

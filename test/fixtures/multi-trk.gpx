@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="gps-plot-map-render-test"
+     xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>複数 trk 連結テスト</name>
+    <time>2026-07-03T05:00:00Z</time>
+  </metadata>
+  <!-- 1 本目: 新宿付近（短い） -->
+  <trk>
+    <name>区間A</name>
+    <trkseg>
+      <trkpt lat="35.689600" lon="139.700600"><time>2026-07-03T05:00:00Z</time></trkpt>
+      <trkpt lat="35.690800" lon="139.702500"><time>2026-07-03T05:02:00Z</time></trkpt>
+      <trkpt lat="35.692000" lon="139.704500"><time>2026-07-03T05:04:00Z</time></trkpt>
+    </trkseg>
+  </trk>
+  <!-- 2 本目: 続き（連結されて 1 ルートになる想定） -->
+  <trk>
+    <name>区間B</name>
+    <trkseg>
+      <trkpt lat="35.693200" lon="139.706500"><time>2026-07-03T05:06:00Z</time></trkpt>
+      <trkpt lat="35.694500" lon="139.708800"><time>2026-07-03T05:08:00Z</time></trkpt>
+      <trkpt lat="35.696000" lon="139.711500"><time>2026-07-03T05:10:00Z</time></trkpt>
+      <trkpt lat="35.697500" lon="139.714000"><time>2026-07-03T05:12:00Z</time></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

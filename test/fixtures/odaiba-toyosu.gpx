@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="gps-plot-map-render-test"
+     xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>お台場〜豊洲（テスト用・中距離）</name>
+    <time>2026-07-03T03:00:00Z</time>
+  </metadata>
+  <trk>
+    <name>お台場〜豊洲</name>
+    <trkseg>
+      <!-- お台場 → 湾岸通り寄り → 豊洲（sample.gpx とは離れたルート） -->
+      <trkpt lat="35.625000" lon="139.775500"><time>2026-07-03T03:00:00Z</time></trkpt>
+      <trkpt lat="35.628000" lon="139.777000"><time>2026-07-03T03:03:00Z</time></trkpt>
+      <trkpt lat="35.631000" lon="139.778500"><time>2026-07-03T03:06:00Z</time></trkpt>
+      <trkpt lat="35.634000" lon="139.780000"><time>2026-07-03T03:09:00Z</time></trkpt>
+      <trkpt lat="35.637000" lon="139.782000"><time>2026-07-03T03:12:00Z</time></trkpt>
+      <trkpt lat="35.640000" lon="139.784500"><time>2026-07-03T03:15:00Z</time></trkpt>
+      <trkpt lat="35.643000" lon="139.787000"><time>2026-07-03T03:18:00Z</time></trkpt>
+      <trkpt lat="35.646000" lon="139.789500"><time>2026-07-03T03:21:00Z</time></trkpt>
+      <trkpt lat="35.649000" lon="139.791500"><time>2026-07-03T03:24:00Z</time></trkpt>
+      <trkpt lat="35.652000" lon="139.793500"><time>2026-07-03T03:27:00Z</time></trkpt>
+      <trkpt lat="35.655000" lon="139.796000"><time>2026-07-03T03:30:00Z</time></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

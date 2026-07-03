@@ -2,15 +2,15 @@ name = "gps-plot-map-render"
 compatibility_date = "2025-07-01"
 pages_build_output_dir = "dist"
 
+# 本番: `wrangler d1 create gps-routes` の出力 UUID を設定してから db:migrate:remote
 [[d1_databases]]
 binding = "DB"
 database_name = "gps-routes"
+database_id = "2d330057-7767-4d6e-bdce-076e7731a5b1"
 migrations_dir = "migrations"
 
 [[r2_buckets]]
 binding = "ROUTES_BUCKET"
 bucket_name = "gps-routes-geojson"
 
-[vars]
-# 本番・プレビューでは Cloudflare ダッシュボードまたは wrangler secret で上書きする
-ADMIN_TOKEN = "dev-admin-token-change-me"
+# ADMIN_TOKEN は wrangler.toml に書かない（本番: Pages Secret / ローカル: .dev.vars）

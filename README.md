@@ -14,7 +14,7 @@ GPX 形式の GPS ログを読み込み、地図上にルートを表示する W
 - Node.js 20 以上
 - npm
 
-## セットアップ
+## セットアップ（ローカル開発）
 
 ```bash
 npm install
@@ -24,15 +24,7 @@ npm run db:migrate:local
 
 ## 開発
 
-### フロントのみ（API なし）
-
-```bash
-npm run dev
-```
-
-`http://localhost:5173` で React アプリが起動します。API は別途必要です。
-
-### フロント + API（Cloudflare ローカル）
+### フロント + API（推奨）
 
 ターミナル 1:
 
@@ -47,7 +39,37 @@ npx wrangler pages dev dist --local
 npm run dev
 ```
 
-Vite のプロキシ設定により、`/api/*` は `http://127.0.0.1:8788` に転送されます。
+- フロント: http://localhost:5173/
+- Vite のプロキシにより `/api/*` → `http://127.0.0.1:8788`
+
+管理トークン（ローカル）: `.dev.vars` の `ADMIN_TOKEN`（デフォルト `dev-admin-token-change-me`）
+
+### フロントのみ
+
+```bash
+npm run dev
+```
+
+API なしのため `/` はデータ取得エラーになります。
+
+## 本番デプロイ
+
+**初回セットアップ**（D1 / R2 / Pages / 環境変数）:
+
+→ **[doc/本番初回セットアップ手順.md](./doc/本番初回セットアップ手順.md)**
+
+概要:
+
+1. `wrangler login`
+2. D1・R2 作成 → `wrangler.toml` 更新 → `npm run db:migrate:remote`
+3. Cloudflare Pages で GitHub 連携（Build: `npm run build`、Output: `dist`）
+4. バインディング `DB`（D1）・`ROUTES_BUCKET`（R2）、Secret `ADMIN_TOKEN` を設定
+
+CLI から手動デプロイ:
+
+```bash
+npm run pages:deploy
+```
 
 ## 主要コマンド
 
@@ -57,6 +79,8 @@ Vite のプロキシ設定により、`/api/*` は `http://127.0.0.1:8788` に�
 | `npm run build` | 本番ビルド（`dist/`） |
 | `npm run dev:cf` | ビルド後に Pages ローカル実行 |
 | `npm run db:migrate:local` | ローカル D1 にマイグレーション適用 |
+| `npm run db:migrate:remote` | 本番 D1 にマイグレーション適用 |
+| `npm run pages:deploy` | ビルド後に Pages へデプロイ |
 
 ## ディレクトリ構成
 
@@ -66,6 +90,7 @@ functions/     Cloudflare Pages Functions（API）
 shared/        フロント/API 共有型
 migrations/    D1 マイグレーション
 public/        静的ファイル（SPA フォールバック等）
+doc/           公開ドキュメント（本番セットアップ手順など）
 ```
 
 ## 環境変数
@@ -74,8 +99,14 @@ public/        静的ファイル（SPA フォールバック等）
 |------|------|
 | `ADMIN_TOKEN` | `/admin` からの GPX 登録 API 認証 |
 
-ローカル: `.dev.vars`  
-本番: Cloudflare Pages の環境変数 / Secrets
+| 環境 | 設定場所 |
+|------|----------|
+| ローカル | `.dev.vars` |
+| 本番 | Cloudflare Pages → Settings → Secrets |
+
+## Fork について
+
+MIT License。Fork 後は **自分の Cloudflare アカウント**で D1 / R2 / Pages を用意し、[本番初回セットアップ手順](./doc/本番初回セットアップ手順.md) に従ってデプロイしてください。本家のデータ・運用には依存しません。
 
 ## ライセンス
 

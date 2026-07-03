@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { getAdminToken, setAdminToken, uploadRoute } from "../lib/api";
 
 export default function AdminPage() {
@@ -8,11 +9,14 @@ export default function AdminPage() {
   const [url, setUrl] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [lastUploadedTitle, setLastUploadedTitle] = useState<string | null>(null);
+  const [formKey, setFormKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage(null);
+    setLastUploadedTitle(null);
 
     if (!file) {
       setMessage("GPX ファイルを選択してください");
@@ -32,10 +36,12 @@ export default function AdminPage() {
     try {
       const route = await uploadRoute(formData);
       setMessage(`「${route.title}」を登録しました`);
+      setLastUploadedTitle(route.title);
       setTitle("");
       setDate("");
       setUrl("");
       setFile(null);
+      setFormKey((current) => current + 1);
     } catch (submitError) {
       setMessage(submitError instanceof Error ? submitError.message : "アップロードに失敗しました");
     } finally {
@@ -49,7 +55,7 @@ export default function AdminPage() {
       <p className="muted-text">
         管理トークンは Cloudflare の環境変数 <code>ADMIN_TOKEN</code> と同じ値を入力してください。
       </p>
-      <form className="admin-form" onSubmit={handleSubmit}>
+      <form key={formKey} className="admin-form" onSubmit={handleSubmit}>
         <label>
           管理トークン
           <input
@@ -86,6 +92,11 @@ export default function AdminPage() {
         </button>
       </form>
       {message && <p className="status-text">{message}</p>}
+      {lastUploadedTitle && (
+        <p className="status-text">
+          <Link to="/">地図で確認する</Link>
+        </p>
+      )}
     </section>
   );
 }

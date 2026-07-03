@@ -157,6 +157,14 @@ code {
   min-height: 520px;
 }
 
+.map-placeholder {
+  display: grid;
+  place-items: center;
+  min-height: 520px;
+  margin: 0;
+  color: #64748b;
+}
+
 .admin-page {
   max-width: 640px;
   padding: 1.5rem;

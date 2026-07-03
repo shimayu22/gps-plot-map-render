@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "vite",
     "dev:cf": "npm run build && wrangler pages dev dist --local",
@@ -10,7 +13,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "db:migrate:local": "wrangler d1 migrations apply gps-routes --local",
-    "db:migrate:remote": "wrangler d1 migrations apply gps-routes --remote"
+    "db:migrate:remote": "wrangler d1 migrations apply gps-routes --remote",
+    "pages:deploy": "npm run build && wrangler pages deploy dist --project-name=gps-plot-map-render"
   },
   "dependencies": {
     "leaflet": "^1.9.4",
