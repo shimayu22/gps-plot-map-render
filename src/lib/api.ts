@@ -10,6 +10,14 @@ export function setAdminToken(token: string): void {
   localStorage.setItem(ADMIN_TOKEN_KEY, token);
 }
 
+function authHeaders(): HeadersInit {
+  const token = getAdminToken();
+  if (!token) {
+    throw new Error("管理トークンが未設定です");
+  }
+  return { Authorization: `Bearer ${token}` };
+}
+
 export async function fetchRouteSummaries(): Promise<RouteSummary[]> {
   const response = await fetch("/api/routes");
   if (!response.ok) {
@@ -28,16 +36,9 @@ export async function fetchRoutesGeoJson(): Promise<RoutesGeoJsonCollection> {
 }
 
 export async function uploadRoute(formData: FormData): Promise<RouteSummary> {
-  const token = getAdminToken();
-  if (!token) {
-    throw new Error("管理トークンが未設定です");
-  }
-
   const response = await fetch("/api/routes", {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    headers: authHeaders(),
     body: formData,
   });
 
@@ -48,4 +49,16 @@ export async function uploadRoute(formData: FormData): Promise<RouteSummary> {
 
   const data = (await response.json()) as CreateRouteResponse;
   return data.route;
+}
+
+export async function deleteRoute(id: string): Promise<void> {
+  const response = await fetch(`/api/routes/${id}`, {
+    method: "DELETE",
+    headers: authHeaders(),
+  });
+
+  if (!response.ok) {
+    const data = (await response.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(data?.error ?? "削除に失敗しました");
+  }
 }

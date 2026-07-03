@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import type { RouteSummary, RoutesGeoJsonCollection } from "@shared/types";
 import RouteMap from "../components/RouteMap";
 import { fetchRouteSummaries, fetchRoutesGeoJson } from "../lib/api";
@@ -11,9 +11,13 @@ const emptyCollection: RoutesGeoJsonCollection = {
 
 export default function MapPage() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const routeFromUrl = searchParams.get("route");
+
   const [routes, setRoutes] = useState<RouteSummary[]>([]);
   const [geojson, setGeojson] = useState<RoutesGeoJsonCollection>(emptyCollection);
-  const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
+  const [selectedRouteId, setSelectedRouteId] = useState<string | null>(routeFromUrl);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,13 +32,22 @@ export default function MapPage() {
       ]);
       setRoutes(routeSummaries);
       setGeojson(collection);
-      setSelectedRouteId(null);
+
+      const urlRouteId = new URLSearchParams(window.location.search).get("route");
+      if (urlRouteId && routeSummaries.some((route) => route.id === urlRouteId)) {
+        setSelectedRouteId(urlRouteId);
+      } else {
+        setSelectedRouteId(null);
+        if (urlRouteId) {
+          navigate("/", { replace: true });
+        }
+      }
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "読み込みに失敗しました");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [navigate]);
 
   useEffect(() => {
     if (location.pathname !== "/") {
@@ -43,12 +56,21 @@ export default function MapPage() {
     void loadRoutes();
   }, [location.pathname, loadRoutes]);
 
+  function selectRoute(routeId: string | null) {
+    setSelectedRouteId(routeId);
+    if (routeId) {
+      navigate(`/?route=${routeId}`, { replace: true });
+    } else {
+      navigate("/", { replace: true });
+    }
+  }
+
   return (
     <section className="map-layout">
       <aside className="route-panel">
         <div className="route-panel-header">
           <h2>ルート一覧</h2>
-          <button type="button" onClick={() => setSelectedRouteId(null)}>
+          <button type="button" onClick={() => selectRoute(null)}>
             すべて表示
           </button>
         </div>
@@ -63,7 +85,7 @@ export default function MapPage() {
               <button
                 type="button"
                 className={selectedRouteId === route.id ? "route-item active" : "route-item"}
-                onClick={() => setSelectedRouteId(route.id)}
+                onClick={() => selectRoute(route.id)}
               >
                 <span className="route-date">{route.date}</span>
                 <span className="route-title">{route.title}</span>

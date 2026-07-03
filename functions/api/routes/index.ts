@@ -1,6 +1,7 @@
 import type { CreateRouteResponse } from "@shared/types";
+import { requireAdmin } from "../../lib/auth";
 import { gpxFileToFeature } from "../../lib/gpx";
-import { errorResponse, isAuthorized, jsonResponse, rowToSummary } from "../../lib/http";
+import { errorResponse, jsonResponse, rowToSummary } from "../../lib/http";
 import { parseRouteFormData } from "../../lib/validate";
 import type { Env } from "../../env";
 import type { RouteRow } from "../../types";
@@ -18,12 +19,9 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
 export const onRequestPost: PagesFunction<Env> = async (context) => {
   const { request, env } = context;
 
-  if (!env.ADMIN_TOKEN) {
-    return errorResponse("サーバー設定が不完全です（ADMIN_TOKEN 未設定）", 500);
-  }
-
-  if (!isAuthorized(request, env.ADMIN_TOKEN)) {
-    return errorResponse("認証に失敗しました", 401);
+  const authError = requireAdmin(request, env);
+  if (authError) {
+    return authError;
   }
 
   let formData: FormData;

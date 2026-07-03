@@ -1,9 +1,17 @@
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { getAdminToken, setAdminToken, uploadRoute } from "../lib/api";
+import type { RouteSummary } from "@shared/types";
+import {
+  deleteRoute,
+  fetchRouteSummaries,
+  getAdminToken,
+  setAdminToken,
+  uploadRoute,
+} from "../lib/api";
 
 export default function AdminPage() {
   const [token, setToken] = useState(getAdminToken() ?? "");
+  const [routes, setRoutes] = useState<RouteSummary[]>([]);
   const [title, setTitle] = useState("");
   const [date, setDate] = useState("");
   const [url, setUrl] = useState("");
@@ -12,6 +20,23 @@ export default function AdminPage() {
   const [lastUploadedTitle, setLastUploadedTitle] = useState<string | null>(null);
   const [formKey, setFormKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+  const [loadingRoutes, setLoadingRoutes] = useState(true);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const loadRoutes = useCallback(async () => {
+    setLoadingRoutes(true);
+    try {
+      setRoutes(await fetchRouteSummaries());
+    } catch (loadError) {
+      setMessage(loadError instanceof Error ? loadError.message : "一覧の取得に失敗しました");
+    } finally {
+      setLoadingRoutes(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadRoutes();
+  }, [loadRoutes]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -42,6 +67,7 @@ export default function AdminPage() {
       setUrl("");
       setFile(null);
       setFormKey((current) => current + 1);
+      await loadRoutes();
     } catch (submitError) {
       setMessage(submitError instanceof Error ? submitError.message : "アップロードに失敗しました");
     } finally {
@@ -49,8 +75,28 @@ export default function AdminPage() {
     }
   }
 
+  async function handleDelete(route: RouteSummary) {
+    if (!window.confirm(`「${route.title}」を削除しますか？`)) {
+      return;
+    }
+
+    setAdminToken(token.trim());
+    setDeletingId(route.id);
+    setMessage(null);
+
+    try {
+      await deleteRoute(route.id);
+      setMessage(`「${route.title}」を削除しました`);
+      await loadRoutes();
+    } catch (deleteError) {
+      setMessage(deleteError instanceof Error ? deleteError.message : "削除に失敗しました");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   return (
-    <section className="admin-page">
+    <section className="admin-page admin-page-wide">
       <h2>GPX 登録</h2>
       <p className="muted-text">
         管理トークンは Cloudflare の環境変数 <code>ADMIN_TOKEN</code> と同じ値を入力してください。
@@ -97,6 +143,35 @@ export default function AdminPage() {
           <Link to="/">地図で確認する</Link>
         </p>
       )}
+
+      <section className="admin-route-list">
+        <h3>登録済みルート</h3>
+        {loadingRoutes && <p className="muted-text">読み込み中…</p>}
+        {!loadingRoutes && routes.length === 0 && (
+          <p className="muted-text">登録済みルートはありません。</p>
+        )}
+        <ul className="admin-routes">
+          {routes.map((route) => (
+            <li key={route.id} className="admin-route-row">
+              <div>
+                <span className="route-date">{route.date}</span>
+                <span className="route-title">{route.title}</span>
+              </div>
+              <div className="admin-route-actions">
+                <Link to={`/?route=${route.id}`}>地図</Link>
+                <button
+                  type="button"
+                  className="danger-button"
+                  disabled={deletingId === route.id}
+                  onClick={() => void handleDelete(route)}
+                >
+                  {deletingId === route.id ? "削除中…" : "削除"}
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
     </section>
   );
 }
