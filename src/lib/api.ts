@@ -1,4 +1,4 @@
-import type { CreateRouteResponse, RouteSummary, RoutesGeoJsonCollection } from "@shared/types";
+import type { CreateRouteResponse, RouteSummary, RoutesGeoJsonCollection, UpdateRouteResponse } from "@shared/types";
 
 const ADMIN_TOKEN_KEY = "gps-plot-map-render.admin-token";
 
@@ -61,4 +61,29 @@ export async function deleteRoute(id: string): Promise<void> {
     const data = (await response.json().catch(() => null)) as { error?: string } | null;
     throw new Error(data?.error ?? "削除に失敗しました");
   }
+}
+
+export type RouteMetadataUpdate = {
+  title: string;
+  date: string;
+  url: string | null;
+};
+
+export async function updateRoute(id: string, metadata: RouteMetadataUpdate): Promise<RouteSummary> {
+  const response = await fetch(`/api/routes/${id}`, {
+    method: "PATCH",
+    headers: {
+      ...authHeaders(),
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(metadata),
+  });
+
+  if (!response.ok) {
+    const data = (await response.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(data?.error ?? "更新に失敗しました");
+  }
+
+  const data = (await response.json()) as UpdateRouteResponse;
+  return data.route;
 }

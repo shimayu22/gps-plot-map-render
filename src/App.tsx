@@ -7,7 +7,7 @@ export default function App() {
     <div className="app-shell">
       <header className="app-header">
         <div>
-          <p className="eyebrow">GPS ルート地図（仮）</p>
+          <p className="eyebrow">GPS ルート地図</p>
           <h1>gps-plot-map-render</h1>
         </div>
         <nav className="app-nav">

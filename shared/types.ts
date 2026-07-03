@@ -26,6 +26,10 @@ export type CreateRouteResponse = {
   route: RouteSummary;
 };
 
+export type UpdateRouteResponse = {
+  route: RouteSummary;
+};
+
 export type ApiError = {
   error: string;
 };

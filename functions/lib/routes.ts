@@ -1,3 +1,6 @@
+import type { RouteMetadataInput } from "./validate";
+import type { RouteSummary } from "@shared/types";
+import { rowToSummary } from "./http";
 import type { Env } from "../env";
 import type { RouteRow } from "../types";
 
@@ -18,4 +21,59 @@ export async function deleteRouteById(env: Env, id: string): Promise<boolean> {
   await env.ROUTES_BUCKET.delete(row.geojson_storage_key);
   await env.DB.prepare("DELETE FROM routes WHERE id = ?").bind(id).run();
   return true;
+}
+
+export async function updateRouteMetadata(
+  env: Env,
+  id: string,
+  input: RouteMetadataInput,
+): Promise<RouteSummary | null> {
+  const row = await findRouteById(env, id);
+  if (!row) {
+    return null;
+  }
+
+  const stored = await env.ROUTES_BUCKET.get(row.geojson_storage_key);
+  if (!stored) {
+    return null;
+  }
+
+  const feature = await stored.json<GeoJSON.Feature<GeoJSON.LineString>>();
+  if (feature.geometry?.type !== "LineString") {
+    return null;
+  }
+
+  const updatedFeature: GeoJSON.Feature<GeoJSON.LineString> = {
+    ...feature,
+    properties: {
+      id,
+      title: input.title,
+      date: input.date,
+      url: input.url,
+    },
+  };
+
+  const now = new Date().toISOString();
+
+  await env.ROUTES_BUCKET.put(row.geojson_storage_key, JSON.stringify(updatedFeature), {
+    httpMetadata: {
+      contentType: "application/geo+json; charset=utf-8",
+    },
+  });
+
+  await env.DB.prepare(
+    "UPDATE routes SET title = ?, date = ?, url = ?, updated_at = ? WHERE id = ?",
+  )
+    .bind(input.title, input.date, input.url, now, id)
+    .run();
+
+  const updated: RouteRow = {
+    ...row,
+    title: input.title,
+    date: input.date,
+    url: input.url,
+    updated_at: now,
+  };
+
+  return rowToSummary(updated);
 }

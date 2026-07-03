@@ -6,6 +6,7 @@ import {
   fetchRouteSummaries,
   getAdminToken,
   setAdminToken,
+  updateRoute,
   uploadRoute,
 } from "../lib/api";
 
@@ -22,6 +23,11 @@ export default function AdminPage() {
   const [submitting, setSubmitting] = useState(false);
   const [loadingRoutes, setLoadingRoutes] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDate, setEditDate] = useState("");
+  const [editUrl, setEditUrl] = useState("");
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   const loadRoutes = useCallback(async () => {
     setLoadingRoutes(true);
@@ -72,6 +78,42 @@ export default function AdminPage() {
       setMessage(submitError instanceof Error ? submitError.message : "アップロードに失敗しました");
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  function startEdit(route: RouteSummary) {
+    setEditingId(route.id);
+    setEditTitle(route.title);
+    setEditDate(route.date);
+    setEditUrl(route.url ?? "");
+    setMessage(null);
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setEditTitle("");
+    setEditDate("");
+    setEditUrl("");
+  }
+
+  async function handleUpdate(route: RouteSummary) {
+    setAdminToken(token.trim());
+    setUpdatingId(route.id);
+    setMessage(null);
+
+    try {
+      await updateRoute(route.id, {
+        title: editTitle,
+        date: editDate,
+        url: editUrl.trim() ? editUrl.trim() : null,
+      });
+      setMessage(`「${editTitle}」を更新しました`);
+      cancelEdit();
+      await loadRoutes();
+    } catch (updateError) {
+      setMessage(updateError instanceof Error ? updateError.message : "更新に失敗しました");
+    } finally {
+      setUpdatingId(null);
     }
   }
 
@@ -153,21 +195,76 @@ export default function AdminPage() {
         <ul className="admin-routes">
           {routes.map((route) => (
             <li key={route.id} className="admin-route-row">
-              <div>
-                <span className="route-date">{route.date}</span>
-                <span className="route-title">{route.title}</span>
-              </div>
-              <div className="admin-route-actions">
-                <Link to={`/?route=${route.id}`}>地図</Link>
-                <button
-                  type="button"
-                  className="danger-button"
-                  disabled={deletingId === route.id}
-                  onClick={() => void handleDelete(route)}
+              {editingId === route.id ? (
+                <form
+                  className="admin-edit-form"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void handleUpdate(route);
+                  }}
                 >
-                  {deletingId === route.id ? "削除中…" : "削除"}
-                </button>
-              </div>
+                  <label>
+                    タイトル
+                    <input
+                      value={editTitle}
+                      onChange={(event) => setEditTitle(event.target.value)}
+                      required
+                    />
+                  </label>
+                  <label>
+                    日付
+                    <input
+                      type="date"
+                      value={editDate}
+                      onChange={(event) => setEditDate(event.target.value)}
+                      required
+                    />
+                  </label>
+                  <label>
+                    URL（任意）
+                    <input
+                      type="url"
+                      value={editUrl}
+                      onChange={(event) => setEditUrl(event.target.value)}
+                      placeholder="https://"
+                    />
+                  </label>
+                  <div className="admin-route-actions">
+                    <button type="submit" disabled={updatingId === route.id}>
+                      {updatingId === route.id ? "保存中…" : "保存"}
+                    </button>
+                    <button type="button" onClick={cancelEdit} disabled={updatingId === route.id}>
+                      キャンセル
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <>
+                  <div>
+                    <span className="route-date">{route.date}</span>
+                    <span className="route-title">{route.title}</span>
+                    {route.url && (
+                      <a href={route.url} target="_blank" rel="noreferrer" className="admin-route-url">
+                        {route.url}
+                      </a>
+                    )}
+                  </div>
+                  <div className="admin-route-actions">
+                    <Link to={`/?route=${route.id}`}>地図</Link>
+                    <button type="button" onClick={() => startEdit(route)}>
+                      編集
+                    </button>
+                    <button
+                      type="button"
+                      className="danger-button"
+                      disabled={deletingId === route.id}
+                      onClick={() => void handleDelete(route)}
+                    >
+                      {deletingId === route.id ? "削除中…" : "削除"}
+                    </button>
+                  </div>
+                </>
+              )}
             </li>
           ))}
         </ul>
