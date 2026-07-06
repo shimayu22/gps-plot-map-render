@@ -228,40 +228,84 @@ code {
   gap: 0.5rem;
 }
 
-.route-item {
-  width: 100%;
+.route-item-card {
   display: flex;
-  align-items: flex-start;
-  gap: 0.65rem;
-  text-align: left;
+  align-items: stretch;
   border: 1px solid var(--color-border);
   background: var(--color-surface-muted);
   border-radius: var(--radius-md);
-  padding: 0.7rem 0.75rem;
-  cursor: pointer;
+  overflow: hidden;
   transition:
     background-color var(--transition-fast),
     border-color var(--transition-fast),
-    box-shadow var(--transition-fast),
-    transform var(--transition-fast);
+    box-shadow var(--transition-fast);
 }
 
-.route-item:hover,
-.route-item.hovered {
+.route-item-card:hover,
+.route-item-card.hovered {
   background: var(--color-surface-hover);
   border-color: var(--color-border-strong);
   box-shadow: var(--shadow-sm);
 }
 
-.route-item.active {
+.route-item-card.active {
   border-color: var(--color-accent);
   background: var(--color-accent-soft);
   box-shadow: 0 0 0 1px rgb(37 99 235 / 0.08);
 }
 
-.route-item.active:hover,
-.route-item.active.hovered {
+.route-item-card.active:hover,
+.route-item-card.active.hovered {
   background: #e8f1ff;
+}
+
+.route-item-select {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.7rem 0.75rem;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.route-item-article {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  color: var(--color-text-muted);
+  border-left: 1px solid var(--color-border);
+  text-decoration: none;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.route-item-article:hover {
+  background: rgb(255 255 255 / 0.55);
+}
+
+.route-item-article-icon {
+  display: block;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.route-item-card.active .route-item-article {
+  border-left-color: var(--color-accent-border);
+}
+
+.route-item-card.active .route-item-article:hover {
+  background: rgb(255 255 255 / 0.45);
 }
 
 .route-color-dot {
@@ -293,18 +337,6 @@ code {
   font-weight: 600;
   line-height: 1.45;
   color: var(--color-text);
-}
-
-.route-related-link {
-  display: inline-block;
-  margin: 0.25rem 0 0 1.4rem;
-  font-size: 0.78rem;
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.route-related-link:hover {
-  text-decoration: underline;
 }
 
 .app-footer {

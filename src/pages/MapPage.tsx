@@ -6,6 +6,8 @@ import { fetchRouteSummaries, fetchRoutesGeoJson } from "../lib/api";
 import { colorForRoute } from "../lib/map";
 import { groupRoutesByYear } from "../lib/routes";
 
+const ARTICLE_ICON_SRC = "/BLOGICON.png";
+
 const emptyCollection: RoutesGeoJsonCollection = {
   type: "FeatureCollection",
   features: [],
@@ -104,41 +106,54 @@ export default function MapPage() {
 
                       return (
                         <li key={route.id}>
-                          <button
-                            type="button"
+                          <div
                             className={[
-                              "route-item",
+                              "route-item-card",
                               isActive ? "active" : "",
                               isHovered ? "hovered" : "",
                             ]
                               .filter(Boolean)
                               .join(" ")}
-                            onClick={() => selectRoute(route.id)}
                             onMouseEnter={() => setHoveredRouteId(route.id)}
                             onMouseLeave={() => setHoveredRouteId(null)}
-                            onFocus={() => setHoveredRouteId(route.id)}
-                            onBlur={() => setHoveredRouteId(null)}
                           >
-                            <span
-                              className="route-color-dot"
-                              style={{ backgroundColor: colorForRoute(index) }}
-                              aria-hidden="true"
-                            />
-                            <span className="route-item-body">
-                              <span className="route-date">{route.date}</span>
-                              <span className="route-title">{route.title}</span>
-                            </span>
-                          </button>
-                          {route.url && (
-                            <a
-                              className="route-related-link"
-                              href={route.url}
-                              target="_blank"
-                              rel="noreferrer"
+                            <button
+                              type="button"
+                              className="route-item-select"
+                              onClick={() => selectRoute(route.id)}
+                              onFocus={() => setHoveredRouteId(route.id)}
+                              onBlur={() => setHoveredRouteId(null)}
                             >
-                              関連記事
-                            </a>
-                          )}
+                              <span
+                                className="route-color-dot"
+                                style={{ backgroundColor: colorForRoute(index) }}
+                                aria-hidden="true"
+                              />
+                              <span className="route-item-body">
+                                <span className="route-date">{route.date}</span>
+                                <span className="route-title">{route.title}</span>
+                              </span>
+                            </button>
+                            {route.url && (
+                              <a
+                                className="route-item-article"
+                                href={route.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                aria-label="関連記事を開く"
+                                title="関連記事"
+                              >
+                                <img
+                                  src={ARTICLE_ICON_SRC}
+                                  alt=""
+                                  className="route-item-article-icon"
+                                  width={22}
+                                  height={22}
+                                  decoding="async"
+                                />
+                              </a>
+                            )}
+                          </div>
                         </li>
                       );
                     })}
