@@ -8,6 +8,7 @@ type RouteMapProps = {
   routes: RouteSummary[];
   geojson: RoutesGeoJsonCollection;
   selectedRouteId: string | null;
+  hoveredRouteId?: string | null;
 };
 
 function FitBounds({
@@ -27,7 +28,12 @@ function FitBounds({
   return null;
 }
 
-export default function RouteMap({ routes, geojson, selectedRouteId }: RouteMapProps) {
+export default function RouteMap({
+  routes,
+  geojson,
+  selectedRouteId,
+  hoveredRouteId = null,
+}: RouteMapProps) {
   const routeIndexById = new Map(routes.map((route, index) => [route.id, index]));
   const visibleFeatures = geojson.features.filter((feature) => {
     const id = feature.properties?.id;
@@ -51,6 +57,9 @@ export default function RouteMap({ routes, geojson, selectedRouteId }: RouteMapP
       .filter((value): value is [[number, number], [number, number]] => value !== null),
   );
 
+  const focusRouteId = hoveredRouteId ?? selectedRouteId;
+  const hasFocus = Boolean(focusRouteId);
+
   return (
     <MapContainer center={[35.681, 139.767]} zoom={10} className="route-map">
       <TileLayer
@@ -65,12 +74,18 @@ export default function RouteMap({ routes, geojson, selectedRouteId }: RouteMapP
         }
         const id = feature.properties?.id ?? "";
         const index = routeIndexById.get(id) ?? 0;
+        const color = colorForRoute(index);
+        const isFocused = focusRouteId === id;
         const positions = feature.geometry.coordinates.map(([lng, lat]) => [lat, lng] as [number, number]);
         return (
           <Polyline
             key={id}
             positions={positions}
-            pathOptions={{ color: colorForRoute(index), weight: 4, opacity: 0.9 }}
+            pathOptions={{
+              color,
+              weight: isFocused ? 5 : 4,
+              opacity: hasFocus ? (isFocused ? 1 : 0.35) : 0.9,
+            }}
           />
         );
       })}

@@ -1,4 +1,5 @@
 import { Link, Route, Routes } from "react-router-dom";
+import AppFooter from "./components/AppFooter";
 import AdminPage from "./pages/AdminPage";
 import MapPage from "./pages/MapPage";
 
@@ -21,6 +22,7 @@ export default function App() {
           <Route path="/admin" element={<AdminPage />} />
         </Routes>
       </main>
+      <AppFooter />
     </div>
   );
 }
