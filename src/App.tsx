@@ -1,15 +1,19 @@
 import { Link, Route, Routes } from "react-router-dom";
 import AppFooter from "./components/AppFooter";
+import { siteConfig } from "./config/site";
+import { useSiteDocumentMeta } from "./hooks/useSiteDocumentMeta";
 import AdminPage from "./pages/AdminPage";
 import MapPage from "./pages/MapPage";
 
 export default function App() {
+  useSiteDocumentMeta();
+
   return (
     <div className="app-shell">
       <header className="app-header">
         <div>
-          <p className="eyebrow">GPS ルート地図</p>
-          <h1>gps-plot-map-render</h1>
+          <p className="eyebrow">{siteConfig.siteTagline}</p>
+          <h1>{siteConfig.siteName}</h1>
         </div>
         <nav className="app-nav">
           <Link to="/">地図</Link>
