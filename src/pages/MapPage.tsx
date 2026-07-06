@@ -23,14 +23,12 @@ export default function MapPage() {
   const [hoveredRouteId, setHoveredRouteId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [copyMessage, setCopyMessage] = useState<string | null>(null);
 
   const routeIndexById = useMemo(
     () => new Map(routes.map((route, index) => [route.id, index])),
     [routes],
   );
   const routeGroups = useMemo(() => groupRoutesByYear(routes), [routes]);
-  const selectedRoute = routes.find((route) => route.id === selectedRouteId) ?? null;
 
   const loadRoutes = useCallback(async () => {
     setLoading(true);
@@ -69,25 +67,10 @@ export default function MapPage() {
 
   function selectRoute(routeId: string | null) {
     setSelectedRouteId(routeId);
-    setCopyMessage(null);
     if (routeId) {
       navigate(`/?route=${routeId}`, { replace: true });
     } else {
       navigate("/", { replace: true });
-    }
-  }
-
-  async function copyShareLink() {
-    if (!selectedRouteId) {
-      return;
-    }
-
-    const shareUrl = `${window.location.origin}/?route=${selectedRouteId}`;
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopyMessage("リンクをコピーしました");
-    } catch {
-      setCopyMessage("コピーに失敗しました");
     }
   }
 
@@ -100,16 +83,6 @@ export default function MapPage() {
             すべて表示
           </button>
         </div>
-
-        {selectedRoute && (
-          <div className="share-panel">
-            <p className="share-panel-title">{selectedRoute.title}</p>
-            <button type="button" className="share-button" onClick={() => void copyShareLink()}>
-              共有リンクをコピー
-            </button>
-            {copyMessage && <p className="share-message">{copyMessage}</p>}
-          </div>
-        )}
 
         <div className="route-list-scroll">
           {loading && <p className="panel-status">読み込み中…</p>}

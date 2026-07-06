@@ -541,43 +541,6 @@ code {
   cursor: pointer;
 }
 
-.share-panel {
-  margin-bottom: 0.85rem;
-  padding: 0.75rem;
-  border: 1px solid var(--color-accent-border);
-  border-radius: var(--radius-md);
-  background: var(--color-accent-soft);
-}
-
-.share-panel-title {
-  margin: 0 0 0.5rem;
-  font-size: 0.9rem;
-  font-weight: 600;
-  line-height: 1.45;
-}
-
-.share-button {
-  border: 1px solid #93c5fd;
-  background: var(--color-surface);
-  color: #1d4ed8;
-  border-radius: 8px;
-  padding: 0.4rem 0.75rem;
-  cursor: pointer;
-  font: inherit;
-  font-size: 0.85rem;
-  transition: background-color var(--transition-fast);
-}
-
-.share-button:hover {
-  background: #f8fbff;
-}
-
-.share-message {
-  margin: 0.5rem 0 0;
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
-}
-
 .admin-route-actions {
   display: flex;
   align-items: center;
