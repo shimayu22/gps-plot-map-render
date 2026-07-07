@@ -28,7 +28,7 @@ export default function AppFooter() {
 
         {showAmazon && (
           <section className="app-footer-section app-footer-amazon" aria-label="おすすめ商品">
-            <h2 className="app-footer-section-heading">おすすめ</h2>
+            <h2 className="app-footer-section-heading">おすすめ（PR）</h2>
             <ul className="app-footer-amazon-links">
               {siteConfig.amazonLinks.map((link) => (
                 <li key={link.url}>
