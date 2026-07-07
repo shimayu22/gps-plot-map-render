@@ -19,8 +19,11 @@ GPX 形式の GPS ログを読み込み、地図上にルートを表示する W
 ```bash
 npm install
 cp .dev.vars.example .dev.vars
+cp wrangler.toml.example wrangler.toml
 npm run db:migrate:local
 ```
+
+`wrangler.toml` は `.gitignore` 対象です。D1 / R2 作成後に `database_id` 等を自分用の `wrangler.toml` に設定してください。
 
 ## 開発
 

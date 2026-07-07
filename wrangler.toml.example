@@ -2,11 +2,12 @@ name = "gps-plot-map-render"
 compatibility_date = "2025-07-01"
 pages_build_output_dir = "dist"
 
-# 本番: `wrangler d1 create gps-routes` の出力 UUID を設定してから db:migrate:remote
+# `wrangler.toml.example` をコピー: cp wrangler.toml.example wrangler.toml
+# D1 作成後、`database_id` に UUID を設定してから db:migrate:remote
 [[d1_databases]]
 binding = "DB"
 database_name = "gps-routes"
-database_id = "2d330057-7767-4d6e-bdce-076e7731a5b1"
+database_id = ""
 migrations_dir = "migrations"
 
 [[r2_buckets]]

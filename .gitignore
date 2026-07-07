@@ -13,6 +13,7 @@ dist
 # Cloudflare local
 .wrangler
 .dev.vars
+wrangler.toml
 
 # env
 .env
