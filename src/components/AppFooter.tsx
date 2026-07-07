@@ -1,8 +1,8 @@
-import { hasAmazonLinks, siteConfig } from "../config/site";
+import { siteConfig } from "../config/site";
 
 export default function AppFooter() {
   const showGithub = Boolean(siteConfig.githubUrl);
-  const showAmazon = hasAmazonLinks();
+  const showAmazon = siteConfig.amazonLinks.length > 0;
 
   if (!showGithub && !showAmazon) {
     return null;

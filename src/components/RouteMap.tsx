@@ -1,7 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { MapContainer, Polyline, TileLayer, useMap } from "react-leaflet";
 import type { RouteSummary, RoutesGeoJsonCollection } from "@shared/types";
 import { colorForRoute, lineBounds, mergeBounds } from "../lib/map";
+import { routeIndexById } from "../lib/routes";
 import "leaflet/dist/leaflet.css";
 
 type RouteMapProps = {
@@ -34,7 +35,7 @@ export default function RouteMap({
   selectedRouteId,
   hoveredRouteId = null,
 }: RouteMapProps) {
-  const routeIndexById = new Map(routes.map((route, index) => [route.id, index]));
+  const routeIndexes = useMemo(() => routeIndexById(routes), [routes]);
   const visibleFeatures = geojson.features.filter((feature) => {
     const id = feature.properties?.id;
     if (!id) {
@@ -73,7 +74,7 @@ export default function RouteMap({
           return null;
         }
         const id = feature.properties?.id ?? "";
-        const index = routeIndexById.get(id) ?? 0;
+        const index = routeIndexes.get(id) ?? 0;
         const color = colorForRoute(index);
         const isFocused = focusRouteId === id;
         const positions = feature.geometry.coordinates.map(([lng, lat]) => [lat, lng] as [number, number]);

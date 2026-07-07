@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import type { RouteSummary } from "@shared/types";
 import {
@@ -6,11 +6,13 @@ import {
   fetchRouteSummaries,
   getAdminToken,
   setAdminToken,
+  toErrorMessage,
   updateRoute,
   uploadRoute,
 } from "../lib/api";
 
 export default function AdminPage() {
+  const loadGeneration = useRef(0);
   const [token, setToken] = useState(getAdminToken() ?? "");
   const [routes, setRoutes] = useState<RouteSummary[]>([]);
   const [title, setTitle] = useState("");
@@ -30,13 +32,23 @@ export default function AdminPage() {
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   const loadRoutes = useCallback(async () => {
+    const generation = ++loadGeneration.current;
     setLoadingRoutes(true);
     try {
-      setRoutes(await fetchRouteSummaries());
+      const routeSummaries = await fetchRouteSummaries();
+      if (generation !== loadGeneration.current) {
+        return;
+      }
+      setRoutes(routeSummaries);
     } catch (loadError) {
-      setMessage(loadError instanceof Error ? loadError.message : "一覧の取得に失敗しました");
+      if (generation !== loadGeneration.current) {
+        return;
+      }
+      setMessage(toErrorMessage(loadError, "一覧の取得に失敗しました"));
     } finally {
-      setLoadingRoutes(false);
+      if (generation === loadGeneration.current) {
+        setLoadingRoutes(false);
+      }
     }
   }, []);
 
@@ -75,7 +87,7 @@ export default function AdminPage() {
       setFormKey((current) => current + 1);
       await loadRoutes();
     } catch (submitError) {
-      setMessage(submitError instanceof Error ? submitError.message : "アップロードに失敗しました");
+      setMessage(toErrorMessage(submitError, "アップロードに失敗しました"));
     } finally {
       setSubmitting(false);
     }
@@ -111,7 +123,7 @@ export default function AdminPage() {
       cancelEdit();
       await loadRoutes();
     } catch (updateError) {
-      setMessage(updateError instanceof Error ? updateError.message : "更新に失敗しました");
+      setMessage(toErrorMessage(updateError, "更新に失敗しました"));
     } finally {
       setUpdatingId(null);
     }
@@ -131,7 +143,7 @@ export default function AdminPage() {
       setMessage(`「${route.title}」を削除しました`);
       await loadRoutes();
     } catch (deleteError) {
-      setMessage(deleteError instanceof Error ? deleteError.message : "削除に失敗しました");
+      setMessage(toErrorMessage(deleteError, "削除に失敗しました"));
     } finally {
       setDeletingId(null);
     }

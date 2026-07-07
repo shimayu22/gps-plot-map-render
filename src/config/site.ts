@@ -74,7 +74,3 @@ function parseAmazonLinkEntry(raw: string | undefined): AmazonLink | null {
 
   return { label, url };
 }
-
-export function hasAmazonLinks(): boolean {
-  return siteConfig.amazonLinks.length > 0;
-}

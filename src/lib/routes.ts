@@ -5,9 +5,13 @@ export type RouteYearGroup = {
   routes: RouteSummary[];
 };
 
-export function yearFromRouteDate(date: string): string {
+function yearFromRouteDate(date: string): string {
   const year = date.slice(0, 4);
   return /^\d{4}$/.test(year) ? year : "日付不明";
+}
+
+export function routeIndexById(routes: RouteSummary[]): Map<string, number> {
+  return new Map(routes.map((route, index) => [route.id, index]));
 }
 
 export function groupRoutesByYear(routes: RouteSummary[]): RouteYearGroup[] {

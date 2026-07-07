@@ -1,4 +1,10 @@
-import type { CreateRouteResponse, RouteSummary, RoutesGeoJsonCollection, UpdateRouteResponse } from "@shared/types";
+import type {
+  ApiError,
+  CreateRouteResponse,
+  RouteSummary,
+  RoutesGeoJsonCollection,
+  UpdateRouteResponse,
+} from "@shared/types";
 
 const ADMIN_TOKEN_KEY = "gps-plot-map-render.admin-token";
 
@@ -10,12 +16,21 @@ export function setAdminToken(token: string): void {
   localStorage.setItem(ADMIN_TOKEN_KEY, token);
 }
 
+export function toErrorMessage(error: unknown, fallback: string): string {
+  return error instanceof Error ? error.message : fallback;
+}
+
 function authHeaders(): HeadersInit {
   const token = getAdminToken();
   if (!token) {
     throw new Error("管理トークンが未設定です");
   }
   return { Authorization: `Bearer ${token}` };
+}
+
+async function throwApiError(response: Response, fallback: string): Promise<never> {
+  const data = (await response.json().catch(() => null)) as ApiError | null;
+  throw new Error(data?.error ?? fallback);
 }
 
 export async function fetchRouteSummaries(): Promise<RouteSummary[]> {
@@ -43,8 +58,7 @@ export async function uploadRoute(formData: FormData): Promise<RouteSummary> {
   });
 
   if (!response.ok) {
-    const data = (await response.json().catch(() => null)) as { error?: string } | null;
-    throw new Error(data?.error ?? "アップロードに失敗しました");
+    await throwApiError(response, "アップロードに失敗しました");
   }
 
   const data = (await response.json()) as CreateRouteResponse;
@@ -58,8 +72,7 @@ export async function deleteRoute(id: string): Promise<void> {
   });
 
   if (!response.ok) {
-    const data = (await response.json().catch(() => null)) as { error?: string } | null;
-    throw new Error(data?.error ?? "削除に失敗しました");
+    await throwApiError(response, "削除に失敗しました");
   }
 }
 
@@ -80,8 +93,7 @@ export async function updateRoute(id: string, metadata: RouteMetadataUpdate): Pr
   });
 
   if (!response.ok) {
-    const data = (await response.json().catch(() => null)) as { error?: string } | null;
-    throw new Error(data?.error ?? "更新に失敗しました");
+    await throwApiError(response, "更新に失敗しました");
   }
 
   const data = (await response.json()) as UpdateRouteResponse;

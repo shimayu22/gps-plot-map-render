@@ -1,14 +1,19 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import type { RouteSummary, RoutesGeoJsonCollection } from "@shared/types";
 import RouteMap from "../components/RouteMap";
-import { fetchRouteSummaries, fetchRoutesGeoJson } from "../lib/api";
+import { fetchRouteSummaries, fetchRoutesGeoJson, toErrorMessage } from "../lib/api";
 import { colorForRoute } from "../lib/map";
-import { groupRoutesByYear } from "../lib/routes";
+import { groupRoutesByYear, routeIndexById } from "../lib/routes";
 
 const ARTICLE_ICON_SRC = "/BLOGICON.png";
 const ROUTE_TOGGLE_ICON_SRC = "/route.png";
 const MOBILE_DRAWER_MQL = "(max-width: 900px)";
+
+const emptyCollection: RoutesGeoJsonCollection = {
+  type: "FeatureCollection",
+  features: [],
+};
 
 function useMobileLayout() {
   const [isMobile, setIsMobile] = useState(
@@ -28,33 +33,27 @@ function useMobileLayout() {
   return isMobile;
 }
 
-const emptyCollection: RoutesGeoJsonCollection = {
-  type: "FeatureCollection",
-  features: [],
-};
-
 export default function MapPage() {
-  const location = useLocation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const routeFromUrl = searchParams.get("route");
+  const urlRouteId = searchParams.get("route");
+  const loadGeneration = useRef(0);
 
   const [routes, setRoutes] = useState<RouteSummary[]>([]);
   const [geojson, setGeojson] = useState<RoutesGeoJsonCollection>(emptyCollection);
-  const [selectedRouteId, setSelectedRouteId] = useState<string | null>(routeFromUrl);
   const [hoveredRouteId, setHoveredRouteId] = useState<string | null>(null);
   const [routeDrawerOpen, setRouteDrawerOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const isMobileLayout = useMobileLayout();
 
-  const routeIndexById = useMemo(
-    () => new Map(routes.map((route, index) => [route.id, index])),
-    [routes],
-  );
+  const selectedRouteId =
+    urlRouteId && routes.some((route) => route.id === urlRouteId) ? urlRouteId : null;
+  const routeIndexes = useMemo(() => routeIndexById(routes), [routes]);
   const routeGroups = useMemo(() => groupRoutesByYear(routes), [routes]);
 
   const loadRoutes = useCallback(async () => {
+    const generation = ++loadGeneration.current;
     setLoading(true);
     setError(null);
 
@@ -63,45 +62,43 @@ export default function MapPage() {
         fetchRouteSummaries(),
         fetchRoutesGeoJson(),
       ]);
+      if (generation !== loadGeneration.current) {
+        return;
+      }
+
       setRoutes(routeSummaries);
       setGeojson(collection);
-
-      const urlRouteId = new URLSearchParams(window.location.search).get("route");
-      if (urlRouteId && routeSummaries.some((route) => route.id === urlRouteId)) {
-        setSelectedRouteId(urlRouteId);
-      } else {
-        setSelectedRouteId(null);
-        if (urlRouteId) {
-          navigate("/", { replace: true });
-        }
-      }
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "読み込みに失敗しました");
+      if (generation !== loadGeneration.current) {
+        return;
+      }
+      setError(toErrorMessage(loadError, "読み込みに失敗しました"));
     } finally {
-      setLoading(false);
+      if (generation === loadGeneration.current) {
+        setLoading(false);
+      }
     }
-  }, [navigate]);
+  }, []);
 
   useEffect(() => {
-    if (location.pathname !== "/") {
-      return;
-    }
     void loadRoutes();
-  }, [location.pathname, loadRoutes]);
+  }, [loadRoutes]);
 
   useEffect(() => {
-    if (!routeDrawerOpen) {
-      document.body.classList.remove("route-drawer-open");
+    if (loading || !urlRouteId || routes.length === 0) {
       return;
     }
-
-    const mql = window.matchMedia(MOBILE_DRAWER_MQL);
-    function syncBodyScrollLock() {
-      document.body.classList.toggle("route-drawer-open", routeDrawerOpen && mql.matches);
+    if (!routes.some((route) => route.id === urlRouteId)) {
+      navigate("/", { replace: true });
     }
+  }, [loading, navigate, routes, urlRouteId]);
 
-    syncBodyScrollLock();
-    mql.addEventListener("change", syncBodyScrollLock);
+  useEffect(() => {
+    document.body.classList.toggle("route-drawer-open", routeDrawerOpen && isMobileLayout);
+
+    if (!routeDrawerOpen) {
+      return;
+    }
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -111,20 +108,14 @@ export default function MapPage() {
 
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      mql.removeEventListener("change", syncBodyScrollLock);
       window.removeEventListener("keydown", onKeyDown);
       document.body.classList.remove("route-drawer-open");
     };
-  }, [routeDrawerOpen]);
+  }, [isMobileLayout, routeDrawerOpen]);
 
   function selectRoute(routeId: string | null) {
-    setSelectedRouteId(routeId);
     setRouteDrawerOpen(false);
-    if (routeId) {
-      navigate(`/?route=${routeId}`, { replace: true });
-    } else {
-      navigate("/", { replace: true });
-    }
+    navigate(routeId ? `/?route=${routeId}` : "/", { replace: true });
   }
 
   return (
@@ -156,9 +147,7 @@ export default function MapPage() {
       )}
 
       <aside
-        className={["route-panel", routeDrawerOpen ? "route-panel--open" : ""]
-          .filter(Boolean)
-          .join(" ")}
+        className={`route-panel${routeDrawerOpen ? " route-panel--open" : ""}`}
         aria-hidden={isMobileLayout && !routeDrawerOpen ? true : undefined}
       >
         <div className="route-panel-header">
@@ -192,20 +181,14 @@ export default function MapPage() {
                   <h3 className="route-year-heading">{group.year}年</h3>
                   <ul className="route-list">
                     {group.routes.map((route) => {
-                      const index = routeIndexById.get(route.id) ?? 0;
+                      const index = routeIndexes.get(route.id) ?? 0;
                       const isActive = selectedRouteId === route.id;
                       const isHovered = hoveredRouteId === route.id;
 
                       return (
                         <li key={route.id}>
                           <div
-                            className={[
-                              "route-item-card",
-                              isActive ? "active" : "",
-                              isHovered ? "hovered" : "",
-                            ]
-                              .filter(Boolean)
-                              .join(" ")}
+                            className={`route-item-card${isActive ? " active" : ""}${isHovered ? " hovered" : ""}`}
                             onMouseEnter={() => setHoveredRouteId(route.id)}
                             onMouseLeave={() => setHoveredRouteId(null)}
                           >
