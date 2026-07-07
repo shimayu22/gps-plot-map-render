@@ -7,6 +7,26 @@ import { colorForRoute } from "../lib/map";
 import { groupRoutesByYear } from "../lib/routes";
 
 const ARTICLE_ICON_SRC = "/BLOGICON.png";
+const ROUTE_TOGGLE_ICON_SRC = "/route.png";
+const MOBILE_DRAWER_MQL = "(max-width: 900px)";
+
+function useMobileLayout() {
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== "undefined" && window.matchMedia(MOBILE_DRAWER_MQL).matches,
+  );
+
+  useEffect(() => {
+    const mql = window.matchMedia(MOBILE_DRAWER_MQL);
+    function onChange() {
+      setIsMobile(mql.matches);
+    }
+
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
+
+  return isMobile;
+}
 
 const emptyCollection: RoutesGeoJsonCollection = {
   type: "FeatureCollection",
@@ -23,8 +43,10 @@ export default function MapPage() {
   const [geojson, setGeojson] = useState<RoutesGeoJsonCollection>(emptyCollection);
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(routeFromUrl);
   const [hoveredRouteId, setHoveredRouteId] = useState<string | null>(null);
+  const [routeDrawerOpen, setRouteDrawerOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const isMobileLayout = useMobileLayout();
 
   const routeIndexById = useMemo(
     () => new Map(routes.map((route, index) => [route.id, index])),
@@ -67,8 +89,37 @@ export default function MapPage() {
     void loadRoutes();
   }, [location.pathname, loadRoutes]);
 
+  useEffect(() => {
+    if (!routeDrawerOpen) {
+      document.body.classList.remove("route-drawer-open");
+      return;
+    }
+
+    const mql = window.matchMedia(MOBILE_DRAWER_MQL);
+    function syncBodyScrollLock() {
+      document.body.classList.toggle("route-drawer-open", routeDrawerOpen && mql.matches);
+    }
+
+    syncBodyScrollLock();
+    mql.addEventListener("change", syncBodyScrollLock);
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setRouteDrawerOpen(false);
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      mql.removeEventListener("change", syncBodyScrollLock);
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.classList.remove("route-drawer-open");
+    };
+  }, [routeDrawerOpen]);
+
   function selectRoute(routeId: string | null) {
     setSelectedRouteId(routeId);
+    setRouteDrawerOpen(false);
     if (routeId) {
       navigate(`/?route=${routeId}`, { replace: true });
     } else {
@@ -78,12 +129,53 @@ export default function MapPage() {
 
   return (
     <section className="map-layout">
-      <aside className="route-panel">
+      <button
+        type="button"
+        className="route-drawer-toggle"
+        aria-label="ルート一覧を開く"
+        aria-expanded={routeDrawerOpen}
+        onClick={() => setRouteDrawerOpen(true)}
+      >
+        <img
+          src={ROUTE_TOGGLE_ICON_SRC}
+          alt=""
+          className="route-drawer-toggle-icon"
+          width={26}
+          height={26}
+          decoding="async"
+        />
+      </button>
+
+      {routeDrawerOpen && (
+        <button
+          type="button"
+          className="route-drawer-backdrop"
+          aria-label="ルート一覧を閉じる"
+          onClick={() => setRouteDrawerOpen(false)}
+        />
+      )}
+
+      <aside
+        className={["route-panel", routeDrawerOpen ? "route-panel--open" : ""]
+          .filter(Boolean)
+          .join(" ")}
+        aria-hidden={isMobileLayout && !routeDrawerOpen ? true : undefined}
+      >
         <div className="route-panel-header">
           <h2>ルート一覧</h2>
-          <button type="button" className="ghost-button" onClick={() => selectRoute(null)}>
-            すべて表示
-          </button>
+          <div className="route-panel-header-actions">
+            <button type="button" className="ghost-button" onClick={() => selectRoute(null)}>
+              すべて表示
+            </button>
+            <button
+              type="button"
+              className="route-drawer-close ghost-button"
+              aria-label="ルート一覧を閉じる"
+              onClick={() => setRouteDrawerOpen(false)}
+            >
+              <CloseIcon />
+            </button>
+          </div>
         </div>
 
         <div className="route-list-scroll">
@@ -180,5 +272,16 @@ export default function MapPage() {
         )}
       </div>
     </section>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" width="18" height="18">
+      <path
+        fill="currentColor"
+        d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.75.75 0 1 1 1.06 1.06L9.06 8l3.22 3.22a.75.75 0 1 1-1.06 1.06L8 9.06l-3.22 3.22a.75.75 0 1 1-1.06-1.06L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"
+      />
+    </svg>
   );
 }
