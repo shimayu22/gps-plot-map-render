@@ -57,3 +57,20 @@ export function formatRouteDistanceLabel(distanceMeters: number | null | undefin
   const roundedKm = Math.round(km * 10) / 10;
   return `約${roundedKm}km`;
 }
+
+export function sumDistanceMeters(
+  distances: Array<number | null | undefined>,
+): number | null {
+  let total = 0;
+  let hasAny = false;
+
+  for (const distance of distances) {
+    if (distance == null || distance < 0) {
+      continue;
+    }
+    total += distance;
+    hasAny = true;
+  }
+
+  return hasAny ? total : null;
+}

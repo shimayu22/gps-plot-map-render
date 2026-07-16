@@ -1,8 +1,10 @@
 import type { RouteSummary } from "@shared/types";
+import { sumDistanceMeters } from "@shared/distance";
 
 export type RouteYearGroup = {
   year: string;
   routes: RouteSummary[];
+  totalDistanceMeters: number | null;
 };
 
 function yearFromRouteDate(date: string): string {
@@ -40,5 +42,6 @@ export function groupRoutesByYear(routes: RouteSummary[]): RouteYearGroup[] {
     .map(([year, yearRoutes]) => ({
       year,
       routes: [...yearRoutes].sort((a, b) => b.date.localeCompare(a.date)),
+      totalDistanceMeters: sumDistanceMeters(yearRoutes.map((route) => route.distanceMeters)),
     }));
 }

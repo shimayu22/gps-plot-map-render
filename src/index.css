@@ -226,14 +226,29 @@ code {
   gap: 0.5rem;
 }
 
+.route-year-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 0.15rem;
+}
+
 .route-year-heading {
   margin: 0;
-  padding: 0 0.15rem;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--color-text-subtle);
   text-transform: none;
+}
+
+.route-year-total {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-text-muted);
+  white-space: nowrap;
 }
 
 .route-list {

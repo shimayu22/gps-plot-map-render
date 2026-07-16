@@ -177,9 +177,17 @@ export default function MapPage() {
 
           {!loading && !error && routes.length > 0 && (
             <div className="route-groups">
-              {routeGroups.map((group) => (
+              {routeGroups.map((group) => {
+                const yearTotalLabel = formatRouteDistanceLabel(group.totalDistanceMeters);
+
+                return (
                 <section key={group.year} className="route-year-group">
-                  <h3 className="route-year-heading">{group.year}年</h3>
+                  <div className="route-year-header">
+                    <h3 className="route-year-heading">{group.year}年</h3>
+                    {yearTotalLabel && (
+                      <span className="route-year-total">{yearTotalLabel}</span>
+                    )}
+                  </div>
                   <ul className="route-list">
                     {group.routes.map((route) => {
                       const index = routeIndexes.get(route.id) ?? 0;
@@ -239,7 +247,8 @@ export default function MapPage() {
                     })}
                   </ul>
                 </section>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
