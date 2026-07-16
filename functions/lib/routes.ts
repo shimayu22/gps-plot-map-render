@@ -1,4 +1,4 @@
-import { distanceMetersFromCoordinates } from "@shared/distance";
+import { distanceMetersFromCoordinates } from "../../shared/distance";
 import type { RouteMetadataInput } from "./validate";
 import type { RouteSummary } from "@shared/types";
 import type { RouteGeoJsonFeature } from "@shared/types";
