@@ -12,5 +12,5 @@
       "@shared/*": ["shared/*"]
     }
   },
-  "include": ["functions", "shared"]
+  "include": ["functions", "shared", "scripts/backfill-distance-worker.ts"]
 }

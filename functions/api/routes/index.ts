@@ -6,9 +6,12 @@ import { parseRouteFormData } from "../../lib/validate";
 import type { Env } from "../../env";
 import type { RouteRow } from "../../types";
 
+const ROUTE_SELECT =
+  "SELECT id, title, date, url, geojson_storage_key, distance_meters, created_at, updated_at FROM routes";
+
 export const onRequestGet: PagesFunction<Env> = async (context) => {
   const { results } = await context.env.DB.prepare(
-    "SELECT id, title, date, url, geojson_storage_key, created_at, updated_at FROM routes ORDER BY date DESC, created_at DESC",
+    `${ROUTE_SELECT} ORDER BY date DESC, created_at DESC`,
   ).all<RouteRow>();
 
   return jsonResponse({
@@ -57,6 +60,8 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     return errorResponse(message, 400);
   }
 
+  const distanceMeters = feature.properties.distanceMeters;
+
   try {
     await env.ROUTES_BUCKET.put(storageKey, JSON.stringify(feature), {
       httpMetadata: {
@@ -65,10 +70,10 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     });
 
     await env.DB.prepare(
-      `INSERT INTO routes (id, title, date, url, geojson_storage_key, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO routes (id, title, date, url, geojson_storage_key, distance_meters, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-      .bind(id, input.title, input.date, input.url, storageKey, now, now)
+      .bind(id, input.title, input.date, input.url, storageKey, distanceMeters, now, now)
       .run();
   } catch {
     await env.ROUTES_BUCKET.delete(storageKey).catch(() => undefined);
@@ -81,6 +86,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       title: input.title,
       date: input.date,
       url: input.url,
+      distanceMeters,
       createdAt: now,
       updatedAt: now,
     },

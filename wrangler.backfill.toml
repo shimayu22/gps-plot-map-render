@@ -1,0 +1,13 @@
+name = "gps-plot-map-render-backfill"
+compatibility_date = "2025-07-01"
+main = "scripts/backfill-distance-worker.ts"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gps-routes"
+database_id = "2d330057-7767-4d6e-bdce-076e7731a5b1"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "ROUTES_BUCKET"
+bucket_name = "gps-routes-geojson"

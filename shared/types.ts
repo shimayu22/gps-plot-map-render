@@ -3,6 +3,7 @@ export type RouteSummary = {
   title: string;
   date: string;
   url: string | null;
+  distanceMeters: number | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -14,6 +15,7 @@ export type RouteGeoJsonFeature = GeoJSON.Feature<
     title: string;
     date: string;
     url: string | null;
+    distanceMeters: number;
   }
 >;
 

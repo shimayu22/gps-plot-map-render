@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import type { RouteSummary, RoutesGeoJsonCollection } from "@shared/types";
+import { formatRouteDistanceLabel } from "@shared/distance";
 import RouteMap from "../components/RouteMap";
 import { fetchRouteSummaries, fetchRoutesGeoJson, toErrorMessage } from "../lib/api";
 import { colorForRoute } from "../lib/map";
@@ -184,6 +185,7 @@ export default function MapPage() {
                       const index = routeIndexes.get(route.id) ?? 0;
                       const isActive = selectedRouteId === route.id;
                       const isHovered = hoveredRouteId === route.id;
+                      const distanceLabel = formatRouteDistanceLabel(route.distanceMeters);
 
                       return (
                         <li key={route.id}>
@@ -207,6 +209,9 @@ export default function MapPage() {
                               <span className="route-item-body">
                                 <span className="route-date">{route.date}</span>
                                 <span className="route-title">{route.title}</span>
+                                {distanceLabel && (
+                                  <span className="route-distance">{distanceLabel}</span>
+                                )}
                               </span>
                             </button>
                             {route.url && (

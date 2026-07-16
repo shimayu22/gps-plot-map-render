@@ -1,3 +1,4 @@
+import { distanceMetersFromCoordinates } from "@shared/distance";
 import type { RouteGeoJsonFeature } from "@shared/types";
 
 const MAX_GPX_BYTES = 10 * 1024 * 1024;
@@ -49,6 +50,8 @@ export function buildRouteFeature(input: {
   url: string | null;
   coordinates: GeoJSON.Position[];
 }): RouteGeoJsonFeature {
+  const distanceMeters = distanceMetersFromCoordinates(input.coordinates);
+
   return {
     type: "Feature",
     geometry: {
@@ -60,6 +63,7 @@ export function buildRouteFeature(input: {
       title: input.title,
       date: input.date,
       url: input.url,
+      distanceMeters,
     },
   };
 }

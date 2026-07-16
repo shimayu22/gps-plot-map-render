@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import type { RouteSummary } from "@shared/types";
+import { formatRouteDistanceLabel } from "@shared/distance";
 import {
   deleteRoute,
   fetchRouteSummaries,
@@ -205,7 +206,10 @@ export default function AdminPage() {
           <p className="muted-text">登録済みルートはありません。</p>
         )}
         <ul className="admin-routes">
-          {routes.map((route) => (
+          {routes.map((route) => {
+            const distanceLabel = formatRouteDistanceLabel(route.distanceMeters);
+
+            return (
             <li key={route.id} className="admin-route-row">
               {editingId === route.id ? (
                 <form
@@ -255,6 +259,7 @@ export default function AdminPage() {
                   <div>
                     <span className="route-date">{route.date}</span>
                     <span className="route-title">{route.title}</span>
+                    {distanceLabel && <span className="route-distance">{distanceLabel}</span>}
                     {route.url && (
                       <a href={route.url} target="_blank" rel="noreferrer" className="admin-route-url">
                         {route.url}
@@ -278,7 +283,8 @@ export default function AdminPage() {
                 </>
               )}
             </li>
-          ))}
+            );
+          })}
         </ul>
       </section>
     </section>

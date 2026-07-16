@@ -14,6 +14,8 @@
     "typecheck": "tsc -b --noEmit",
     "db:migrate:local": "wrangler d1 migrations apply gps-routes --local",
     "db:migrate:remote": "wrangler d1 migrations apply gps-routes --remote",
+    "db:backfill:distance:local": "bash scripts/run-backfill-distance.sh --local",
+    "db:backfill:distance:remote": "bash scripts/run-backfill-distance.sh --remote",
     "pages:deploy": "npm run build && wrangler pages deploy dist --project-name=gps-plot-map-render"
   },
   "dependencies": {

@@ -7,6 +7,7 @@ export function rowToSummary(row: RouteRow): RouteSummary {
     title: row.title,
     date: row.date,
     url: row.url,
+    distanceMeters: row.distance_meters,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };

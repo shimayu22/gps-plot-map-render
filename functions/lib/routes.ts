@@ -1,13 +1,16 @@
+import { distanceMetersFromCoordinates } from "@shared/distance";
 import type { RouteMetadataInput } from "./validate";
 import type { RouteSummary } from "@shared/types";
+import type { RouteGeoJsonFeature } from "@shared/types";
 import { rowToSummary } from "./http";
 import type { Env } from "../env";
 import type { RouteRow } from "../types";
 
+const ROUTE_SELECT =
+  "SELECT id, title, date, url, geojson_storage_key, distance_meters, created_at, updated_at FROM routes";
+
 export async function findRouteById(env: Env, id: string): Promise<RouteRow | null> {
-  return env.DB.prepare(
-    "SELECT id, title, date, url, geojson_storage_key, created_at, updated_at FROM routes WHERE id = ?",
-  )
+  return env.DB.prepare(`${ROUTE_SELECT} WHERE id = ?`)
     .bind(id)
     .first<RouteRow>();
 }
@@ -38,18 +41,25 @@ export async function updateRouteMetadata(
     return null;
   }
 
-  const feature = await stored.json<GeoJSON.Feature<GeoJSON.LineString>>();
+  const feature = await stored.json<RouteGeoJsonFeature>();
   if (feature.geometry?.type !== "LineString") {
     return null;
   }
 
-  const updatedFeature: GeoJSON.Feature<GeoJSON.LineString> = {
+  const distanceMeters =
+    row.distance_meters ??
+    (typeof feature.properties?.distanceMeters === "number"
+      ? feature.properties.distanceMeters
+      : distanceMetersFromCoordinates(feature.geometry.coordinates));
+
+  const updatedFeature: RouteGeoJsonFeature = {
     ...feature,
     properties: {
       id,
       title: input.title,
       date: input.date,
       url: input.url,
+      distanceMeters,
     },
   };
 
