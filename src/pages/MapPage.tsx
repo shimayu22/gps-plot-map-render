@@ -265,6 +265,7 @@ export default function MapPage() {
             geojson={geojson}
             selectedRouteId={selectedRouteId}
             hoveredRouteId={hoveredRouteId}
+            baseMapSwitchable={!isMobileLayout}
           />
         )}
       </div>
